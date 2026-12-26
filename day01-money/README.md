@@ -1,12 +1,19 @@
 # Money Class
 
-## Task
+### Task:
 
-Money class: amount + currency, validated property, +, str and repr. Map PHP to ₱.
+Write a `Money` class that stores an amount and a currency code.
+
+### Requirements:
+
+- Make `amount` a property that rejects negative numbers with `ValueError`
+- Adding two `Money` objects returns a new one; refuse different currencies
+- `__str__` shows the `₱` symbol, commas and 2 decimals
+- `__repr__` shows the class name and both fields
 
 ---
 
-## Input
+### Input:
 
 ```bash
 a = Money(1250, "PHP")
@@ -17,7 +24,7 @@ print(repr(b))
 Money(-5, "PHP")
 ```
 
-## Output
+### Output:
 
 ```bash
 ₱1,250.00
@@ -25,3 +32,7 @@ Money(-5, "PHP")
 Money(amount=250.50, currency='PHP')
 ValueError: amount can't be negative: -5
 ```
+
+---
+
+> *Try solving it before checking [my code](./money.py)*
