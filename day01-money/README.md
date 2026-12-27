@@ -15,7 +15,7 @@ Write a `Money` class that stores an amount and a currency code.
 
 ### Input:
 
-```bash
+```python
 a = Money(1250, "PHP")
 b = Money(250.5, "PHP")
 print(a)
@@ -26,7 +26,7 @@ Money(-5, "PHP")
 
 ### Output:
 
-```bash
+```python
 ₱1,250.00
 ₱1,250.00 + ₱250.50 = ₱1,500.50
 Money(amount=250.50, currency='PHP')
