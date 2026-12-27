@@ -24,16 +24,7 @@ print_report(shapes)
 try:
   Shape("Blob")
 except TypeError:
-  print("Error: Shape is abstract")  shapes = [
-    Circle("Coin", 1.5),
-    Rectangle("ID card", 8.6, 5.4),
-    Circle("Pizza", 15),
-]
-print_report(shapes)
-try:
-    Shape("Blob")
-except TypeError:
-    print("Error: Shape is abstract")
+  print("Error: Shape is abstract")
 ```
 
 ### Output:
