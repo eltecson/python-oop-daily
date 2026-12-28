@@ -2,10 +2,10 @@ from typing import Self
 from babel.numbers import format_currency
 
 class Money:
-  def __init__(self, amount, currency) -> None:
+  def __init__(self, amount: int | float, currency: str) -> None:
     if amount < 0:
       raise ValueError(f"amount can't be negative: {amount}")
-    self.amount = amount
+    self.amount = float(amount)
     self.currency = currency.upper()
 
   def __str__(self) -> str:
@@ -13,28 +13,36 @@ class Money:
   
   def __repr__(self) -> str:
     return f"Money(amount={self.amount}, currency='{self.currency}')"
-  
-  def __add__(self, other) -> Self:
+
+  def __add__(self, other: Self | int | float) -> Self:
+    if not isinstance(other, (type(self), int, float)):
+      return NotImplemented
     isNumber = isinstance(other, (int, float))
-    if self.currency == other.currency:
+    if isNumber or self.currency == other.currency:
       return type(self)(self.amount + (other if isNumber else other.amount) , self.currency)
     raise ValueError(f"cannot add {self.currency} and {other.currency}.")
   
-  def __sub__(self, other) -> Self:
+  def __sub__(self, other: Self | int | float) -> Self:
+    if not isinstance(other, (type(self), int, float)):
+      return NotImplemented
     isNumber = isinstance(other, (int, float))
-    if self.currency == other.currency:
+    if isNumber or self.currency == other.currency:
       return type(self)(self.amount - (other if isNumber else other.amount), self.currency)
     raise ValueError(f"cannot subtract {self.currency} and {other.currency}.")
 
-  def __truediv__(self, other) -> Self:
+  def __truediv__(self, other: Self | int | float) -> Self:
+    if not isinstance(other, (type(self), int, float)):
+      return NotImplemented
     isNumber = isinstance(other, (int, float))
-    if self.currency == other.currency:
+    if isNumber or self.currency == other.currency:
       return type(self)(self.amount / (other if isNumber else other.amount), self.currency)
     raise ValueError(f"cannot divide {self.currency} and {other.currency}.")
 
-  def __mul__(self, other) -> Self:
+  def __mul__(self, other: Self | int | float) -> Self:
+    if not isinstance(other, (type(self), int, float)):
+      return NotImplemented
     isNumber = isinstance(other, (int, float))
-    if self.currency == other.currency:
+    if isNumber or self.currency == other.currency:
       return type(self)(self.amount * (other if isNumber else other.amount), self.currency)
     raise ValueError(f"cannot multiply {self.currency} and {other.currency}.")
 
