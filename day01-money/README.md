@@ -21,7 +21,11 @@ b = Money(250.5, "PHP")
 print(a)
 print(f"{a} + {b} = {a + b}")
 print(repr(b))
-Money(-5, "PHP")
+for amount, code in [(-5, "PHP"), (10, "USD")]:
+  try:
+    print(a + Money(amount, code))
+  except ValueError as err:
+    print(f"Error: {err}")
 ```
 
 ### Output:
@@ -30,7 +34,8 @@ Money(-5, "PHP")
 ₱1,250.00
 ₱1,250.00 + ₱250.50 = ₱1,500.50
 Money(amount=250.50, currency='PHP')
-ValueError: amount can't be negative: -5
+Error: amount can't be negative: -5
+Error: can't add PHP and USD
 ```
 
 ---

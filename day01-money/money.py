@@ -1,41 +1,42 @@
+from typing import Self
 from babel.numbers import format_currency
 
 class Money:
-  def __init__(self, amount, currency):
+  def __init__(self, amount, currency) -> None:
     if amount < 0:
       raise ValueError(f"amount can't be negative: {amount}")
     self.amount = amount
     self.currency = currency.upper()
 
-  def __str__(self):
+  def __str__(self) -> str:
     return format_currency(self.amount, self.currency)
   
-  def __repr__(self):
+  def __repr__(self) -> str:
     return f"Money(amount={self.amount}, currency='{self.currency}')"
   
-  def __add__(self, other):
+  def __add__(self, other) -> Self:
     isNumber = isinstance(other, (int, float))
     if self.currency == other.currency:
-      return Money(self.amount + other if isNumber else other.amount , self.currency)
-    raise ValueError(f"currency mismatch: cannot add {self.currency} to {other.currency}.")
+      return type(self)(self.amount + (other if isNumber else other.amount) , self.currency)
+    raise ValueError(f"cannot add {self.currency} and {other.currency}.")
   
-  def __sub__(self, other):
+  def __sub__(self, other) -> Self:
     isNumber = isinstance(other, (int, float))
     if self.currency == other.currency:
-      return Money(self.amount - other if isNumber else other.amount, self.currency)
-    raise ValueError(f"currency mismatch: cannot subtract {self.currency} to {other.currency}.")
+      return type(self)(self.amount - (other if isNumber else other.amount), self.currency)
+    raise ValueError(f"cannot subtract {self.currency} and {other.currency}.")
 
-  def __truediv__(self, other):
+  def __truediv__(self, other) -> Self:
     isNumber = isinstance(other, (int, float))
     if self.currency == other.currency:
-      return Money(self.amount / other if isNumber else other.amount, self.currency)
-    raise ValueError(f"currency mismatch: cannot divide {self.currency} to {other.currency}.")
+      return type(self)(self.amount / (other if isNumber else other.amount), self.currency)
+    raise ValueError(f"cannot divide {self.currency} and {other.currency}.")
 
-  def __mul__(self, other):
+  def __mul__(self, other) -> Self:
     isNumber = isinstance(other, (int, float))
     if self.currency == other.currency:
-      return Money(self.amount * other if isNumber else other.amount, self.currency)
-    raise ValueError(f"currency mismatch: subtractultiply {self.currency} to {other.currency}.")
+      return type(self)(self.amount * (other if isNumber else other.amount), self.currency)
+    raise ValueError(f"cannot multiply {self.currency} and {other.currency}.")
 
   __rmul__ = __mul__
 
@@ -44,11 +45,12 @@ def main() -> None:
   b = Money(250.5, "PHP")
   print(a)
   print(f"{a} + {b} = {a + b}")
-  print(f"{a} - {b} = {a - b}")
-  print(f"{a} / {b} = {a / b}")
-  print(f"{a} * {b} = {a * b}")
   print(repr(b))
-  Money(-5, "PHP")
+  for amount, code in [(-5, "PHP"), (10, "USD")]:
+    try:
+      print(a + Money(amount, code))
+    except ValueError as err:
+      print(f"Error: {err}")
 
 if __name__ == "__main__":
   main()
