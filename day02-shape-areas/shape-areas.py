@@ -1,39 +1,43 @@
 import math
 from abc import ABCMeta, abstractmethod
 from tabulate import tabulate
-from typing import Self
+from typing import Self, Any, Callable
 
 class Typed:
-  def __init__(self, name, expected_type) -> None:
+  def __init__(self, name: str, expected_type: type) -> None:
     self.name = name
     self.expected_type = expected_type
 
-  def __get__(self, instance, cls) -> any:
+  def __get__(self, instance: object, cls: type) -> Any:
     if instance is None:
       return self
     else:
       return instance.__dict__[self.name]
 
-  def __set__(self, instance, value) -> None:
+  def __set__(self, instance: object, value: Any) -> None:
     if not isinstance(value, self.expected_type):
       raise TypeError(f"Expected {self.expected_type}, got {type(value)}.")
     instance.__dict__[self.name] = value
+    # Fix stale area
+    for key in list(instance.__dict__):
+      if key.startswith("_lazy_"):
+          del instance.__dict__[key]
 
   def __delete__(self, instance) -> None:
     del instance.__dict__[self.name]
 
-def typeassert(**kwargs) -> function:
-  def decorate(cls):
+def typeassert(**kwargs) -> Callable:
+  def decorate(cls: type) -> type:
     for name, expected_type in kwargs.items():
       setattr(cls, name, Typed(name, expected_type))
     cls._fields = [*cls._fields, *kwargs]
     return cls
   return decorate
 
-def lazyproperty(func) -> function:
+def lazyproperty(func: Callable) -> Callable:
   name = "_lazy_" + func.__name__
   @property
-  def lazy(self) -> any:
+  def lazy(self) -> Any:
     if hasattr(self, name):
       return getattr(self, name)
     else:
@@ -52,7 +56,7 @@ class Shape(metaclass=ABCMeta):
       setattr(self, name, value)
   
   def __add__(self, other: Self | int | float) -> int | float:
-    if isinstance(other, type(self)):
+    if isinstance(other, Shape):
       return self.area + other.area
     if isinstance(other, (int, float)):
       return self.area + other
@@ -99,14 +103,7 @@ class Rectangle(Shape):
     return self.length * self.width
 
 def find_largest(shapes: list) -> Shape:
-  largest = float()
-  for idx, shape in enumerate(shapes):
-    if idx == 0:
-      largest = shape
-      continue
-    if shape.area > largest.area:
-      largest = shape
-  return largest
+  return max(shapes, key=lambda s: s.area)
 
 def print_report(shapes: list) -> None:
   table = tabulate(
