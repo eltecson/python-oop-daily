@@ -3,11 +3,38 @@ from abc import ABCMeta, abstractmethod
 from tabulate import tabulate
 from typing import Self
 
+class Typed:
+  def __init__(self, name, expected_type) -> None:
+    self.name = name
+    self.expected_type = expected_type
+
+  def __get__(self, instance, cls) -> any:
+    if instance is None:
+      return self
+    else:
+      return instance.__dict__[self.name]
+
+  def __set__(self, instance, value) -> None:
+    if not isinstance(value, self.expected_type):
+      raise TypeError(f"Expected {self.expected_type}, got {type(value)}.")
+    instance.__dict__[self.name] = value
+
+  def __delete__(self, instance) -> None:
+    del instance.__dict__[self.name]
+
+def typeassert(**kwargs) -> function:
+  def decorate(cls):
+    for name, expected_type in kwargs.items():
+      setattr(cls, name, Typed(name, expected_type))
+    cls._fields = [*cls._fields, *kwargs]
+    return cls
+  return decorate
+
 class lazyproperty:
-  def __init__(self, func):
+  def __init__(self, func) -> None:
     self.func = func
 
-  def __get__(self, instance, cls):
+  def __get__(self, instance, cls) -> any:
     if instance is None:
       return self
     else:
@@ -15,9 +42,14 @@ class lazyproperty:
       setattr(instance, self.func.__name__, value)
       return value
 
+@typeassert(name=str)
 class Shape(metaclass=ABCMeta):
-  def __init__(self, name) -> None: 
-    self.name = name
+  _fields = []
+  def __init__(self, *args) -> None:
+    if len(args) != len(self._fields):
+      raise TypeError(f"Expected {len(self._fields)} arguments, got {len(args)}.")
+    for name, value in zip(self._fields, args):
+      setattr(self, name, value)
   
   def __add__(self, other: Self | int | float) -> int | float:
     if isinstance(other, type(self)):
@@ -32,11 +64,8 @@ class Shape(metaclass=ABCMeta):
   def area(self) -> int | float:
     pass
 
+@typeassert(radius=(int, float))
 class Circle(Shape):
-  def __init__(self, name: str, radius: int | float) -> None:
-    super().__init__(name)
-    self.radius = radius
-
   def __repr__(self) -> str:
     return f"{type(self).__name__}({self.name}, {self.radius})"
 
@@ -52,12 +81,8 @@ class Circle(Shape):
   def area(self) -> int | float:
     return math.pi * (self.radius ** 2)
 
+@typeassert(length=(int, float), width=(int, float))
 class Rectangle(Shape):
-  def __init__(self, name: str, length: int | float, width: int | float) -> None:
-    super().__init__(name)
-    self.length = length
-    self.width = width
-
   def __repr__(self) -> str:
     return f"{type(self).__name__}({self.name}, {self.length}, {self.width})"
 
