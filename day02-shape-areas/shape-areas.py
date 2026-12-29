@@ -1,50 +1,9 @@
+# helpers.py holds the advanced stuff. You don't need it to follow this file.
+from helpers import typeassert, lazyproperty
 import math
 from abc import ABCMeta, abstractmethod
+from typing import Self
 from tabulate import tabulate
-from typing import Self, Any, Callable
-
-class Typed:
-  def __init__(self, name: str, expected_type: type) -> None:
-    self.name = name
-    self.expected_type = expected_type
-
-  def __get__(self, instance: object, cls: type) -> Any:
-    if instance is None:
-      return self
-    else:
-      return instance.__dict__[self.name]
-
-  def __set__(self, instance: object, value: Any) -> None:
-    if not isinstance(value, self.expected_type):
-      raise TypeError(f"Expected {self.expected_type}, got {type(value)}.")
-    instance.__dict__[self.name] = value
-    # Fix stale area
-    for key in list(instance.__dict__):
-      if key.startswith("_lazy_"):
-          del instance.__dict__[key]
-
-  def __delete__(self, instance) -> None:
-    del instance.__dict__[self.name]
-
-def typeassert(**kwargs) -> Callable:
-  def decorate(cls: type) -> type:
-    for name, expected_type in kwargs.items():
-      setattr(cls, name, Typed(name, expected_type))
-    cls._fields = [*cls._fields, *kwargs]
-    return cls
-  return decorate
-
-def lazyproperty(func: Callable) -> Callable:
-  name = "_lazy_" + func.__name__
-  @property
-  def lazy(self) -> Any:
-    if hasattr(self, name):
-      return getattr(self, name)
-    else:
-      value = func(self)
-      setattr(self, name, value)
-      return value
-  return lazy
 
 @typeassert(name=str)
 class Shape(metaclass=ABCMeta):
@@ -54,7 +13,7 @@ class Shape(metaclass=ABCMeta):
       raise TypeError(f"Expected {len(self._fields)} arguments, got {len(args)}.")
     for name, value in zip(self._fields, args):
       setattr(self, name, value)
-  
+
   def __add__(self, other: Self | int | float) -> int | float:
     if isinstance(other, Shape):
       return self.area + other.area
