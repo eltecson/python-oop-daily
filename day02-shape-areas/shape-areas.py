@@ -30,17 +30,17 @@ def typeassert(**kwargs) -> function:
     return cls
   return decorate
 
-class lazyproperty:
-  def __init__(self, func) -> None:
-    self.func = func
-
-  def __get__(self, instance, cls) -> any:
-    if instance is None:
-      return self
+def lazyproperty(func) -> function:
+  name = "_lazy_" + func.__name__
+  @property
+  def lazy(self) -> any:
+    if hasattr(self, name):
+      return getattr(self, name)
     else:
-      value = self.func(instance)
-      setattr(instance, self.func.__name__, value)
+      value = func(self)
+      setattr(self, name, value)
       return value
+  return lazy
 
 @typeassert(name=str)
 class Shape(metaclass=ABCMeta):
