@@ -29,7 +29,7 @@ except TypeError:
 
 ### Output:
 
-```python
+```
 Name    | Shape     | Size      |       Area
 --------+-----------+-----------+-----------
 Coin    | Circle    | r = 1.5   |   7.07 cm²

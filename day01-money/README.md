@@ -30,7 +30,7 @@ for amount, code in [(-5, "PHP"), (10, "USD")]:
 
 ### Output:
 
-```python
+```
 ₱1,250.00
 ₱1,250.00 + ₱250.50 = ₱1,500.50
 Money(amount=250.50, currency='PHP')

@@ -26,7 +26,7 @@ print(" → ".join(song.title for song in p[:2]))
 
 ### Output:
 
-```python
+```
 ♫ Road Trip (3 songs, 6:10)
  1. Intro ........ 1:35
  2. Verse ........ 3:30
