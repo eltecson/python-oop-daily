@@ -156,28 +156,23 @@ class DispensingVMState(VendingMachineState):
   # Honestly, dont even need the methods for this one state lol
   # I only needed the _name for this one, but I still need to implement them
   @staticmethod
-  @abstractmethod
   def insert(vm: VendingMachine, cash: int | float) -> None:
     pass
 
   @staticmethod
-  @abstractmethod
   def pick(vm: VendingMachine, item: str) -> None:
     pass
 
   # State Changing Methods
   @classmethod
-  @abstractmethod
   def idle(cls, vm: VendingMachine) -> None:
     pass
 
   @classmethod
-  @abstractmethod
   def paying(cls, vm: VendingMachine, item: str) -> None:
     pass
 
   @classmethod
-  @abstractmethod
   def dispensing(cls, vm: VendingMachine, change: int | float) -> None:
     pass
 
