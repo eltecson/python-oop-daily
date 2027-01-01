@@ -15,8 +15,7 @@ class Item:
 class VendingMachine:
   def __init__(self, items: dict) -> None:
     self._items = {name: Item(name, price, count) for name, (price, count) in items.items()}
-    print(self._items)
-    self._state = self._new_state(IdleVMState)
+    self._new_state(IdleVMState)
     self.current_item, self.cash_stored = None, None
 
   def _new_state(self, state: VendingMachineState, current_item: str | None = None) -> None:
@@ -24,11 +23,19 @@ class VendingMachine:
     self._state = state
     self.current_item = self.get_item(current_item) if isinstance(current_item, str) else None
 
+  @property
+  def state(self) -> str:
+    return self._state._name
+
   # Just pays for current item, returns change/missing
   def pay(self, cash_in: int | float) -> int | float:
+    self.cash_stored += cash_in
     if cash_in >= self.current_item.price:
       self.set_item(count=(self.current_item.count - 1))
-    return cash_in - self.current_item.price
+    return self.cash_stored - self.current_item.price
+
+  def stock(self, item: str) -> int:
+    return self._items[item].count
 
   def get_item(self, item: str) -> Item:
     try:
@@ -139,12 +146,9 @@ class PayingVMState(VendingMachineState):
   @classmethod
   def dispensing(cls, vm: VendingMachine, change: int | float) -> NoReturn:
     current_item = vm.current_item.name   # To avoid performance issues (specifically avoid repeating get_item)
-    current_count = vm.current_item.count
-    current_total = vm.current_item.total
     vm._new_state(DispensingVMState)
     vm.message(f"{current_item} → change: ₱{change:.2f}")
     vm._new_state(IdleVMState)
-    vm.message(f"{current_item} left: {current_count}/{current_total}")
 
 class DispensingVMState(VendingMachineState):
   _name = "DISPENSING"
