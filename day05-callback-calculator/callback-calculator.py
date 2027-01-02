@@ -1,15 +1,14 @@
-operators = {
-  "+": lambda x, y: x + y,
-  "-": lambda x, y: x - y,
-  "*": lambda x, y: x * y,
-  "/": lambda x, y: x / y,
-  # Why not add more
-  "**": lambda x, y: x ** y,
-  "%": lambda x, y: x % y,
-}
-
 def run_calculator(commands: list, *, index: int = 0, inScores: tuple = (0, 0)) -> None:
   SENTINEL_VALUE = "q"
+  operators = {
+    "+": lambda x, y: x + y,
+    "-": lambda x, y: x - y,
+    "*": lambda x, y: x * y,
+    "/": lambda x, y: x / y,
+    # Why not add more
+    "**": lambda x, y: x ** y,
+    "%": lambda x, y: x % y,
+  }
 
   def safe_error(msg: str) -> None:
     print(f"→ Error: {msg}")
@@ -19,6 +18,12 @@ def run_calculator(commands: list, *, index: int = 0, inScores: tuple = (0, 0)) 
       return int(s)
     except ValueError:
       return float(s)
+
+  def is_decimal(num: int | float) -> bool:
+    return bool(num % 1)
+
+  def float_resolver(num: int | float) -> str:
+    return f"{num:.2f}" if is_decimal(num) else f"{num:.0f}"
 
   solved, failed = inScores
   if commands[index] == SENTINEL_VALUE:
@@ -30,7 +35,7 @@ def run_calculator(commands: list, *, index: int = 0, inScores: tuple = (0, 0)) 
   if operand in operators.keys():   # Print equation beforehand, give space for result
     print(x, operand, y, end=" ")
   try:
-    print('=', operators[operand](to_num(x), to_num(y)))
+    print('=', float_resolver(operators[operand](to_num(x), to_num(y))))
     done = True
   except ZeroDivisionError:
     safe_error("can't divide by zero")
