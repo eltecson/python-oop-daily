@@ -64,6 +64,7 @@ class VendingMachineState(metaclass=ABCMeta):
   def CannotSkipError(current_state: Self, next_state: Self) -> RuntimeError:
     return RuntimeError(f"can't go directly to {next_state._name}, currently in {current_state._name} state")
 
+  @staticmethod
   def SameStateError(current_state: Self) -> RuntimeError:
     return RuntimeError(f"already in {current_state._name} state")
 
