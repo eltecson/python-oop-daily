@@ -30,7 +30,7 @@ class VendingMachine:
   # Just pays for current item, returns change/missing
   def pay(self, cash_in: int | float) -> int | float:
     self.cash_stored += cash_in
-    if cash_in >= self.current_item.price:
+    if self.cash_stored >= self.current_item.price:
       self.set_item(count=(self.current_item.count - 1))
     return self.cash_stored - self.current_item.price
 
@@ -45,7 +45,7 @@ class VendingMachine:
 
   def set_item(self, **kwargs) -> None:
     for attr, value in kwargs.items():
-      self._items.setattr(self.current_item.name, attr, value)
+      setattr(self.current_item, attr, value)
 
   def message(self, msg: str) -> None:
     print(f"[{self._state._name}] {msg}")
